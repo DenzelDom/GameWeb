@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block title %}VAULTPLAY — The Ultimate Gaming Archive{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-grid"></div>
+  <div class="hero-scan-line"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">WELCOME TO THE ARCHIVE</div>
+    <h1 class="hero-title">
+      <span class="hero-title-line1">VAULT</span>
+      <span class="hero-title-line2">PLAY</span>
+    </h1>
+    <p class="hero-subtitle">
+      The definitive gaming library. Explore <strong>{{ total }} curated titles</strong> across every genre,
+      rated, reviewed, and catalogued for serious gamers.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('library') }}" class="btn-primary">EXPLORE LIBRARY</a>
+      <a href="{{ url_for('library') }}?sort=rating" class="btn-ghost">TOP RATED →</a>
+    </div>
+    <div class="hero-counters">
+      {% for genre, count in genre_counts.items() %}
+      <div class="hero-counter">
+        <span class="counter-num">{{ count }}</span>
+        <span class="counter-label">{{ genre }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="hero-decoration">
+    <div class="hero-ring ring-1"></div>
+    <div class="hero-ring ring-2"></div>
+    <div class="hero-ring ring-3"></div>
+  </div>
+</section>
+
+<!-- TICKER STRIP -->
+<div class="ticker-wrap">
+  <div class="ticker-track">
+    {% for game in featured %}
+    <span class="ticker-item">{{ game.title }} <span class="ticker-rating">★ {{ game.rating }}</span></span>
+    <span class="ticker-sep">///</span>
+    {% endfor %}
+    {% for game in featured %}
+    <span class="ticker-item">{{ game.title }} <span class="ticker-rating">★ {{ game.rating }}</span></span>
+    <span class="ticker-sep">///</span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- FEATURED SECTION -->
+<section class="section featured-section">
+  <div class="section-header">
+    <div class="section-label">HALL OF FAME</div>
+    <h2 class="section-title">HIGHEST RATED</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="featured-grid">
+    {% for game in featured %}
+    <a href="{{ url_for('game_detail', game_id=game.id) }}" class="featured-card {% if loop.index == 1 %}card-hero{% endif %}">
+      <div class="card-img-wrap">
+        <img src="{{ game.image_url }}" alt="{{ game.title }}" class="card-img"/>
+        <div class="card-img-overlay"></div>
+        <div class="card-rating-badge">★ {{ game.rating }}</div>
+        <div class="card-age-badge">{{ game.age_rating }}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-genre">{{ game.genre }}</div>
+        <h3 class="card-title">{{ game.title }}</h3>
+        <div class="card-meta">
+          <span>{{ game.developer }}</span>
+          <span class="meta-sep">·</span>
+          <span>{{ game.release_year }}</span>
+        </div>
+        <div class="card-tags">
+          {% for tag in game.tags[:3] %}
+          <span class="tag">{{ tag }}</span>
+          {% endfor %}
+        </div>
+        {% if loop.index == 1 %}
+        <p class="card-desc">{{ game.description[:120] }}...</p>
+        {% endif %}
+        <div class="card-footer">
+          <span class="card-playtime">⏱ {{ game.playtime }}</span>
+          <span class="card-cta">VIEW →</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  <div class="section-cta">
+    <a href="{{ url_for('library') }}" class="btn-primary">VIEW ALL {{ total }} GAMES</a>
+  </div>
+</section>
+
+<!-- GENRE SPOTLIGHT -->
+<section class="section genre-section">
+  <div class="section-header">
+    <div class="section-label">BROWSE BY TYPE</div>
+    <h2 class="section-title">GENRE VAULT</h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="genre-grid">
+    {% for genre, count in genre_counts.items() %}
+    <a href="{{ url_for('library') }}?genre={{ genre }}" class="genre-pill">
+      <span class="genre-name">{{ genre }}</span>
+      <span class="genre-count">{{ count }} games</span>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- ABOUT STRIP -->
+<section class="about-strip">
+  <div class="about-inner">
+    <div class="about-icon">◈</div>
+    <div class="about-text">
+      <h3>WHAT IS VAULTPLAY?</h3>
+      <p>VAULTPLAY is a curated digital archive for gamers who take their hobby seriously. Every title in our library is catalogued with genre classification, developer credits, platform availability, estimated playtime, age ratings, and a community-sourced rating score. Whether you're hunting for your next obsession or verifying specs — this is your source of truth.</p>
+    </div>
+    <a href="{{ url_for('library') }}" class="btn-ghost">ENTER THE VAULT →</a>
+  </div>
+</section>
+
+{% endblock %}

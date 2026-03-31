@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}VAULTPLAY{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- NOISE OVERLAY -->
+  <div class="noise-overlay"></div>
+
+  <!-- NAV -->
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="nav-logo">
+      <span class="logo-vault">VAULT</span><span class="logo-play">PLAY</span>
+      <span class="logo-dot">●</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">HOME</a></li>
+      <li><a href="{{ url_for('library') }}" class="nav-link {% if request.endpoint == 'library' %}active{% endif %}">LIBRARY</a></li>
+      <li><a href="{{ url_for('library') }}?genre=Action+RPG" class="nav-link">RPG</a></li>
+      <li><a href="{{ url_for('library') }}?sort=year" class="nav-link">NEW</a></li>
+    </ul>
+    <div class="nav-search-wrap">
+      <form action="{{ url_for('library') }}" method="GET" class="nav-search-form">
+        <input type="text" name="search" placeholder="Search games..." class="nav-search" />
+        <button type="submit" class="nav-search-btn">⌕</button>
+      </form>
+    </div>
+  </nav>
+
+  <!-- FLASH MESSAGES -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, msg in messages %}
+          <div class="flash flash-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- MAIN CONTENT -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <div class="footer-logo"><span class="logo-vault">VAULT</span><span class="logo-play">PLAY</span></div>
+        <p class="footer-bio">The definitive digital archive for gamers. Curated reviews, ratings, and records across every genre and platform — all in one place.</p>
+        <div class="footer-stats">
+          <span class="footer-stat">12+ Games Logged</span>
+          <span class="footer-divider">|</span>
+          <span class="footer-stat">6 Genres Covered</span>
+          <span class="footer-divider">|</span>
+          <span class="footer-stat">Est. 2024</span>
+        </div>
+      </div>
+      <div class="footer-links-col">
+        <h4 class="footer-col-title">BROWSE</h4>
+        <a href="{{ url_for('library') }}">All Games</a>
+        <a href="{{ url_for('library') }}?genre=Action+RPG">Action RPG</a>
+        <a href="{{ url_for('library') }}?genre=Indie">Indie</a>
+        <a href="{{ url_for('library') }}?sort=rating">Top Rated</a>
+        <a href="{{ url_for('library') }}?sort=year">Newest</a>
+      </div>
+      <div class="footer-links-col">
+        <h4 class="footer-col-title">PLATFORM</h4>
+        <a href="{{ url_for('library') }}?platform=PC">PC</a>
+        <a href="{{ url_for('library') }}?platform=PS5">PlayStation 5</a>
+        <a href="{{ url_for('library') }}?platform=Xbox+Series+X">Xbox</a>
+        <a href="{{ url_for('library') }}?platform=Switch">Nintendo Switch</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2024 VAULTPLAY — All game data is for informational purposes.</span>
+      <a href="{{ url_for('admin_login') }}" class="admin-btn">⚙ ADMIN PANEL</a>
+    </div>
+  </footer>
+
+</body>
+</html>

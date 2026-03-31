@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — VAULTPLAY{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-decoration">
+    <div class="auth-ring r1"></div>
+    <div class="auth-ring r2"></div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="logo-vault">VAULT</span><span class="logo-play">PLAY</span>
+    </div>
+    <div class="auth-badge">⚙ ADMIN ACCESS</div>
+    <h1 class="auth-title">SECURE LOGIN</h1>
+    <p class="auth-sub">Enter your admin credentials to manage the game library.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="flash flash-{{ category }} auth-flash">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form action="{{ url_for('admin_login') }}" method="POST" class="auth-form">
+      <div class="form-group">
+        <label class="form-label">ADMIN PASSWORD</label>
+        <input type="password" name="password" placeholder="Enter password..." class="form-input" required autofocus/>
+      </div>
+      <button type="submit" class="btn-primary auth-submit">ACCESS PANEL →</button>
+    </form>
+
+    <div class="auth-hint">
+      <span class="hint-icon">ℹ</span>
+      Default password: <code>admin123</code> — change in <code>app.py</code>
+    </div>
+
+    <a href="{{ url_for('index') }}" class="auth-back">← Back to site</a>
+  </div>
+</div>
+{% endblock %}

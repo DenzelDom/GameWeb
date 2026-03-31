@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}404 — VAULTPLAY{% endblock %}
+{% block content %}
+<div style="min-height:80vh;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1.5rem;text-align:center;padding:2rem;">
+  <div style="font-family:var(--font-display);font-size:10rem;color:var(--border-glow);line-height:1;">404</div>
+  <h2 style="font-family:var(--font-display);font-size:2rem;letter-spacing:3px;">GAME NOT FOUND</h2>
+  <p style="color:var(--text-2);">This title doesn't exist in the vault.</p>
+  <a href="{{ url_for('library') }}" class="btn-primary">BACK TO LIBRARY</a>
+</div>
+{% endblock %}

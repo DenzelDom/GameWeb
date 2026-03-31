@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ game.title }} — VAULTPLAY{% endblock %}
+
+{% block content %}
+
+<!-- BREADCRUMB -->
+<div class="breadcrumb">
+  <a href="{{ url_for('index') }}">HOME</a>
+  <span class="bc-sep">›</span>
+  <a href="{{ url_for('library') }}">LIBRARY</a>
+  <span class="bc-sep">›</span>
+  <span class="bc-current">{{ game.title }}</span>
+</div>
+
+<!-- GAME HERO -->
+<section class="game-hero">
+  <div class="game-hero-bg" style="background-image: url('{{ game.image_url }}');"></div>
+  <div class="game-hero-overlay"></div>
+  <div class="game-hero-content">
+    <div class="game-genre-pill">{{ game.genre }}</div>
+    <h1 class="game-title">{{ game.title }}</h1>
+    <div class="game-meta-row">
+      <span class="game-dev">{{ game.developer }}</span>
+      <span class="gm-sep">·</span>
+      <span class="game-year">{{ game.release_year }}</span>
+      <span class="gm-sep">·</span>
+      <span class="game-publisher">Pub: {{ game.publisher }}</span>
+    </div>
+    <div class="game-score-wrap">
+      <div class="game-score-big">
+        <span class="score-num">{{ game.rating }}</span>
+        <span class="score-label">/ 10</span>
+      </div>
+      <div class="score-stars">
+        {% for i in range(1, 11) %}
+        <span class="star {% if i <= game.rating|int %}star-filled{% endif %}">★</span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAME BODY -->
+<section class="game-body">
+  <div class="game-layout">
+
+    <!-- LEFT: Main Info -->
+    <div class="game-main">
+      <div class="game-image-feature">
+        <img src="{{ game.image_url }}" alt="{{ game.title }}" class="game-img-large"/>
+        <div class="game-img-scan"></div>
+      </div>
+
+      <div class="game-block">
+        <h2 class="block-title">ABOUT THIS GAME</h2>
+        <p class="game-description">{{ game.description }}</p>
+      </div>
+
+      <div class="game-block">
+        <h2 class="block-title">TAGS</h2>
+        <div class="tags-wrap">
+          {% for tag in game.tags %}
+          <a href="{{ url_for('library') }}?search={{ tag }}" class="tag-lg">{{ tag }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <aside class="game-sidebar">
+      <div class="sidebar-card">
+        <h3 class="sidebar-heading">GAME INFO</h3>
+        <div class="info-table">
+          <div class="info-row">
+            <span class="info-key">DEVELOPER</span>
+            <span class="info-val">{{ game.developer }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">PUBLISHER</span>
+            <span class="info-val">{{ game.publisher }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">RELEASE</span>
+            <span class="info-val">{{ game.release_year }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">GENRE</span>
+            <span class="info-val">{{ game.genre }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">PLAYTIME</span>
+            <span class="info-val">{{ game.playtime }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">AGE RATING</span>
+            <span class="info-val age-val">{{ game.age_rating }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-key">VAULTPLAY SCORE</span>
+            <span class="info-val score-val">{{ game.rating }} / 10</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3 class="sidebar-heading">PLATFORMS</h3>
+        <div class="platforms-wrap">
+          {% for p in game.platform %}
+          <a href="{{ url_for('library') }}?platform={{ p }}" class="platform-pill">{{ p }}</a>
+          {% endfor %}
+        </div>
+      </div>
+
+      <a href="{{ url_for('library') }}?genre={{ game.genre }}" class="sidebar-genre-btn">
+        MORE {{ game.genre.upper() }} GAMES →
+      </a>
+    </aside>
+
+  </div>
+
+  <!-- RELATED GAMES -->
+  {% if related %}
+  <div class="related-section">
+    <div class="section-label">YOU MIGHT ALSO LIKE</div>
+    <h2 class="section-title">RELATED <span class="text-cyan">GAMES</span></h2>
+    <div class="related-grid">
+      {% for rg in related %}
+      <a href="{{ url_for('game_detail', game_id=rg.id) }}" class="related-card">
+        <img src="{{ rg.image_url }}" alt="{{ rg.title }}" class="related-img"/>
+        <div class="related-info">
+          <div class="related-title">{{ rg.title }}</div>
+          <div class="related-rating">★ {{ rg.rating }}</div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</section>
+
+{% endblock %}

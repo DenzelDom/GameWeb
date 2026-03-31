@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ game.title }} — VAULTPLAY Admin{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+  <div class="admin-header">
+    <div>
+      <div class="section-label">ADMIN › EDIT RECORD</div>
+      <h1 class="admin-title">✎ EDITING: {{ game.title }}</h1>
+    </div>
+    <div class="admin-header-actions">
+      <a href="{{ url_for('admin_panel') }}" class="btn-ghost">← BACK TO PANEL</a>
+    </div>
+  </div>
+
+  <div class="admin-form-card edit-form-card">
+    <form action="{{ url_for('admin_edit', game_id=game.id) }}" method="POST" class="admin-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">TITLE *</label>
+          <input type="text" name="title" class="form-input" value="{{ game.title }}" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">GENRE *</label>
+          <input type="text" name="genre" class="form-input" value="{{ game.genre }}" required/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">DEVELOPER *</label>
+          <input type="text" name="developer" class="form-input" value="{{ game.developer }}" required/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">PUBLISHER</label>
+          <input type="text" name="publisher" class="form-input" value="{{ game.publisher }}"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">RELEASE YEAR</label>
+          <input type="number" name="release_year" class="form-input" value="{{ game.release_year }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">RATING (0–10)</label>
+          <input type="number" name="rating" class="form-input" value="{{ game.rating }}" step="0.1" min="0" max="10"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">PLATFORMS (comma-separated)</label>
+          <input type="text" name="platform" class="form-input" value="{{ game.platform | join(', ') }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">PLAYTIME</label>
+          <input type="text" name="playtime" class="form-input" value="{{ game.playtime }}"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">TAGS (comma-separated)</label>
+          <input type="text" name="tags" class="form-input" value="{{ game.tags | join(', ') }}"/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">AGE RATING</label>
+          <select name="age_rating" class="form-input form-select">
+            {% for opt in ['E', 'E10+', 'T', 'M', 'AO'] %}
+            <option value="{{ opt }}" {% if opt == game.age_rating %}selected{% endif %}>{{ opt }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">IMAGE URL</label>
+        <input type="text" name="image_url" class="form-input" value="{{ game.image_url }}"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">DESCRIPTION</label>
+        <textarea name="description" class="form-input form-textarea" rows="4">{{ game.description }}</textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">SAVE CHANGES</button>
+        <a href="{{ url_for('admin_panel') }}" class="btn-ghost">CANCEL</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

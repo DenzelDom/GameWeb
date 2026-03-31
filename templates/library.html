@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Game Library — VAULTPLAY{% endblock %}
+
+{% block content %}
+
+<section class="library-hero">
+  <div class="lib-hero-inner">
+    <div class="section-label">THE COMPLETE COLLECTION</div>
+    <h1 class="lib-title">GAME <span class="text-cyan">LIBRARY</span></h1>
+    <p class="lib-subtitle">{{ games|length }} titles found</p>
+  </div>
+</section>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <form action="{{ url_for('library') }}" method="GET" class="filter-form">
+    <div class="filter-search">
+      <input type="text" name="search" value="{{ search }}" placeholder="Search title, genre, developer..." class="filter-input"/>
+    </div>
+    <div class="filter-selects">
+      <select name="genre" class="filter-select">
+        <option value="">ALL GENRES</option>
+        {% for g in all_genres %}
+        <option value="{{ g }}" {% if g == genre_filter %}selected{% endif %}>{{ g }}</option>
+        {% endfor %}
+      </select>
+      <select name="platform" class="filter-select">
+        <option value="">ALL PLATFORMS</option>
+        {% for p in all_platforms %}
+        <option value="{{ p }}" {% if p == platform_filter %}selected{% endif %}>{{ p }}</option>
+        {% endfor %}
+      </select>
+      <select name="sort" class="filter-select">
+        <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>SORT: RATING</option>
+        <option value="year" {% if sort_by == 'year' %}selected{% endif %}>SORT: YEAR</option>
+        <option value="title" {% if sort_by == 'title' %}selected{% endif %}>SORT: TITLE A-Z</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-primary filter-submit">APPLY</button>
+    {% if search or genre_filter or platform_filter %}
+    <a href="{{ url_for('library') }}" class="btn-ghost filter-clear">CLEAR</a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- ACTIVE FILTERS -->
+{% if search or genre_filter or platform_filter %}
+<div class="active-filters">
+  <span class="af-label">Active filters:</span>
+  {% if search %}<span class="af-tag">Search: "{{ search }}"</span>{% endif %}
+  {% if genre_filter %}<span class="af-tag">Genre: {{ genre_filter }}</span>{% endif %}
+  {% if platform_filter %}<span class="af-tag">Platform: {{ platform_filter }}</span>{% endif %}
+</div>
+{% endif %}
+
+<!-- GAME GRID -->
+<section class="library-grid-section">
+  {% if games %}
+  <div class="library-grid">
+    {% for game in games %}
+    <a href="{{ url_for('game_detail', game_id=game.id) }}" class="lib-card">
+      <div class="lib-card-img-wrap">
+        <img src="{{ game.image_url }}" alt="{{ game.title }}" class="lib-card-img"/>
+        <div class="lib-card-overlay"></div>
+        <div class="lib-rating-badge">★ {{ game.rating }}</div>
+      </div>
+      <div class="lib-card-body">
+        <div class="lib-card-genre">{{ game.genre }}</div>
+        <h3 class="lib-card-title">{{ game.title }}</h3>
+        <div class="lib-card-meta">
+          <span>{{ game.developer }}</span>
+          <span>{{ game.release_year }}</span>
+        </div>
+        <div class="lib-card-platforms">
+          {% for p in game.platform[:3] %}
+          <span class="platform-badge">{{ p }}</span>
+          {% endfor %}
+          {% if game.platform|length > 3 %}<span class="platform-badge">+{{ game.platform|length - 3 }}</span>{% endif %}
+        </div>
+        <div class="lib-card-tags">
+          {% for tag in game.tags[:2] %}
+          <span class="tag-sm">{{ tag }}</span>
+          {% endfor %}
+        </div>
+        <div class="lib-card-footer">
+          <span class="lib-playtime">⏱ {{ game.playtime }}</span>
+          <span class="lib-age">{{ game.age_rating }}</span>
+        </div>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="no-results">
+    <div class="no-results-icon">⊘</div>
+    <h3>NO GAMES FOUND</h3>
+    <p>Try adjusting your filters or search query.</p>
+    <a href="{{ url_for('library') }}" class="btn-primary">RESET FILTERS</a>
+  </div>
+  {% endif %}
+</section>
+
+{% endblock %}

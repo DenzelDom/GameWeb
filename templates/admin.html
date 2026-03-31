@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — VAULTPLAY{% endblock %}
+
+{% block content %}
+<div class="admin-page">
+
+  <!-- ADMIN HEADER -->
+  <div class="admin-header">
+    <div>
+      <div class="section-label">CONTROL CENTER</div>
+      <h1 class="admin-title">⚙ ADMIN PANEL</h1>
+      <p class="admin-subtitle">Manage your game library — add, edit, or remove records.</p>
+    </div>
+    <div class="admin-header-actions">
+      <span class="admin-badge">● LOGGED IN</span>
+      <a href="{{ url_for('admin_logout') }}" class="btn-ghost">LOGOUT</a>
+      <a href="{{ url_for('index') }}" class="btn-ghost">← SITE</a>
+    </div>
+  </div>
+
+  <!-- STATS ROW -->
+  <div class="admin-stats">
+    <div class="admin-stat-card">
+      <span class="asc-num">{{ games|length }}</span>
+      <span class="asc-label">Total Games</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="asc-num">{{ games|map(attribute='genre')|unique|list|length }}</span>
+      <span class="asc-label">Genres</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="asc-num">{{ (games|sum(attribute='rating') / games|length)|round(1) if games else 0 }}</span>
+      <span class="asc-label">Avg Rating</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="asc-num">{{ games|sort(attribute='rating', reverse=True)|first|attr('rating') if games else 'N/A' }}</span>
+      <span class="asc-label">Top Rating</span>
+    </div>
+  </div>
+
+  <div class="admin-layout">
+
+    <!-- ADD GAME FORM -->
+    <div class="admin-form-card">
+      <h2 class="admin-form-title">+ ADD NEW GAME</h2>
+      <form action="{{ url_for('admin_add') }}" method="POST" class="admin-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">TITLE *</label>
+            <input type="text" name="title" class="form-input" placeholder="Game Title" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">GENRE *</label>
+            <input type="text" name="genre" class="form-input" placeholder="e.g. Action RPG" required/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">DEVELOPER *</label>
+            <input type="text" name="developer" class="form-input" placeholder="Studio name" required/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">PUBLISHER</label>
+            <input type="text" name="publisher" class="form-input" placeholder="Publisher name"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">RELEASE YEAR</label>
+            <input type="number" name="release_year" class="form-input" placeholder="2024" min="1970" max="2030"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">RATING (0–10)</label>
+            <input type="number" name="rating" class="form-input" placeholder="8.5" step="0.1" min="0" max="10"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">PLATFORMS (comma-separated)</label>
+            <input type="text" name="platform" class="form-input" placeholder="PC, PS5, Xbox Series X"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">PLAYTIME</label>
+            <input type="text" name="playtime" class="form-input" placeholder="20-40 hrs"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">TAGS (comma-separated)</label>
+            <input type="text" name="tags" class="form-input" placeholder="Open World, RPG, Co-op"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">AGE RATING</label>
+            <select name="age_rating" class="form-input form-select">
+              <option value="E">E — Everyone</option>
+              <option value="E10+">E10+ — Everyone 10+</option>
+              <option value="T" selected>T — Teen</option>
+              <option value="M">M — Mature</option>
+              <option value="AO">AO — Adults Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">IMAGE URL (optional)</label>
+          <input type="text" name="image_url" class="form-input" placeholder="https://..."/>
+        </div>
+        <div class="form-group">
+          <label class="form-label">DESCRIPTION</label>
+          <textarea name="description" class="form-input form-textarea" rows="3" placeholder="Game description..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary admin-submit">+ ADD GAME TO VAULT</button>
+      </form>
+    </div>
+
+    <!-- GAME LIST -->
+    <div class="admin-game-list">
+      <h2 class="admin-form-title">LIBRARY RECORDS ({{ games|length }})</h2>
+      <div class="admin-search-bar">
+        <input type="text" id="adminSearch" placeholder="Filter by title..." class="form-input admin-filter-input" oninput="filterTable(this.value)"/>
+      </div>
+      <div class="admin-table-wrap">
+        <table class="admin-table" id="adminTable">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>TITLE</th>
+              <th>GENRE</th>
+              <th>RATING</th>
+              <th>YEAR</th>
+              <th>ACTIONS</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for game in games %}
+            <tr class="admin-row">
+              <td class="td-id">#{{ game.id }}</td>
+              <td class="td-title">
+                <a href="{{ url_for('game_detail', game_id=game.id) }}" target="_blank" class="table-link">{{ game.title }}</a>
+              </td>
+              <td><span class="genre-badge-sm">{{ game.genre }}</span></td>
+              <td>
+                <span class="rating-chip {% if game.rating >= 9 %}rating-high{% elif game.rating >= 7 %}rating-mid{% else %}rating-low{% endif %}">
+                  ★ {{ game.rating }}
+                </span>
+              </td>
+              <td>{{ game.release_year }}</td>
+              <td class="td-actions">
+                <a href="{{ url_for('admin_edit', game_id=game.id) }}" class="action-btn edit-btn" title="Edit">✎ EDIT</a>
+                <form action="{{ url_for('admin_delete', game_id=game.id) }}" method="POST" class="delete-form" onsubmit="return confirmDelete('{{ game.title }}')">
+                  <button type="submit" class="action-btn delete-btn" title="Delete">✕ DEL</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function filterTable(query) {
+  const rows = document.querySelectorAll('#adminTable tbody tr.admin-row');
+  rows.forEach(row => {
+    const title = row.querySelector('.td-title').textContent.toLowerCase();
+    row.style.display = title.includes(query.toLowerCase()) ? '' : 'none';
+  });
+}
+function confirmDelete(title) {
+  return confirm(`Are you sure you want to delete "${title}" from the vault? This cannot be undone.`);
+}
+</script>
+
+{% endblock %}
